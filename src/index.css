@@ -1,0 +1,157 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Tiro Devanagari Hindi", "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Noto Sans Devanagari", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --color-maroon: #581C24;
+  --color-burgundy: #351017;
+  --color-gold: #D6B36A;
+  --color-gold-deep: #B89346;
+  --color-ivory: #FFFDF7;
+  --color-beige: #F4EBDD;
+  --color-ink: #261316;
+  --color-muted: #6A5255;
+  --color-hairline: #E3D6C3;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #FFFDF7;
+    color: #261316;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Luxury heading rule with centered diamond motif */
+.gold-ornament {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.gold-ornament::before,
+.gold-ornament::after {
+  content: "";
+  display: block;
+  width: 2.75rem;
+  height: 1px;
+  background-color: #D6B36A;
+  opacity: 0.75;
+}
+
+.gold-ornament-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.gold-ornament-left::after {
+  content: "";
+  display: block;
+  width: 3rem;
+  height: 1px;
+  background-color: #D6B36A;
+  opacity: 0.85;
+}
+
+/* Subtle luxury animations (compositor-only) */
+@keyframes gentleFade {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroReveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-gentle-fade {
+  animation: gentleFade 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-hero-reveal {
+  animation: heroReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.reveal-block {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-block.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-gentle-fade,
+  .animate-hero-reveal {
+    animation: none;
+  }
+  .reveal-block {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Refined A4 Print styles for Receipt & Complete Registration Form */
+@page {
+  size: A4 portrait;
+  margin: 10mm;
+}
+
+@media print {
+  body {
+    background: #FFFFFF !important;
+    color: #261316 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-sheet {
+    box-shadow: none !important;
+    border: 1.5px solid #D6B36A !important;
+    margin: 0 !important;
+    padding: 8mm !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

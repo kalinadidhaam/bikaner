@@ -1,0 +1,301 @@
+{
+  "entities": {
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Global website configuration, temple contact information, editable Samuhik Vivah statistics, and admin-configured UPI/QR payment settings.",
+      "type": "object",
+      "properties": {
+        "siteNameHi": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "siteNameEn": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "subtitleHi": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "subtitleEn": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "logoUrl": { "type": "string", "maxLength": 350000 },
+        "bannerImageUrl": { "type": "string", "maxLength": 350000 },
+        "contactPhone": { "type": "string", "minLength": 6, "maxLength": 25 },
+        "whatsappNumber": { "type": "string", "minLength": 6, "maxLength": 25 },
+        "email": { "type": "string", "minLength": 5, "maxLength": 120 },
+        "addressHi": { "type": "string", "minLength": 5, "maxLength": 400 },
+        "addressEn": { "type": "string", "minLength": 5, "maxLength": 400 },
+        "aboutHi": { "type": "string", "minLength": 10, "maxLength": 3000 },
+        "aboutEn": { "type": "string", "minLength": 10, "maxLength": 3000 },
+        "annualGoalCount": { "type": "number" },
+        "totalMarriedCount": { "type": "number" },
+        "statsVerified": { "type": "boolean" },
+        "statsNoteHi": { "type": "string", "maxLength": 300 },
+        "statsNoteEn": { "type": "string", "maxLength": 300 },
+        "registrationFee": { "type": "number" },
+        "upiId": { "type": "string", "maxLength": 120 },
+        "qrCodeUrl": { "type": "string", "maxLength": 350000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "siteNameHi",
+        "siteNameEn",
+        "subtitleHi",
+        "subtitleEn",
+        "contactPhone",
+        "whatsappNumber",
+        "email",
+        "addressHi",
+        "addressEn",
+        "aboutHi",
+        "aboutEn",
+        "annualGoalCount",
+        "totalMarriedCount",
+        "statsVerified",
+        "registrationFee",
+        "upiId",
+        "updatedAt"
+      ]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "Temple, darshan, mass wedding, seva, and social event photograph.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 100, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "titleHi": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "titleEn": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "captionHi": { "type": "string", "maxLength": 400 },
+        "captionEn": { "type": "string", "maxLength": 400 },
+        "category": { "type": "string", "enum": ["vivah", "dharmik", "darshan", "seva", "social"] },
+        "imageUrl": { "type": "string", "minLength": 5, "maxLength": 450000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "titleHi", "titleEn", "category", "imageUrl", "createdAt", "updatedAt"]
+    },
+    "Registration": {
+      "title": "Registration",
+      "description": "Full Samuhik Kanya Vivah application containing applicant PII, photo, and UPI payment proof. Strictly readable only by admins or the authenticated owner.",
+      "type": "object",
+      "properties": {
+        "registrationId": { "type": "string", "minLength": 6, "maxLength": 40, "pattern": "^[A-Z0-9_\\-]+$" },
+        "statusLookupKey": { "type": "string", "minLength": 10, "maxLength": 80, "pattern": "^[A-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["groom", "bride"] },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "fatherName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "dob": { "type": "string", "minLength": 8, "maxLength": 12, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "age": { "type": "number" },
+        "gender": { "type": "string", "enum": ["male", "female"] },
+        "address": { "type": "string", "minLength": 5, "maxLength": 400 },
+        "state": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "district": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "tehsil": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "villageCity": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "mobile": { "type": "string", "minLength": 10, "maxLength": 15, "pattern": "^[0-9]{10,15}$" },
+        "whatsapp": { "type": "string", "minLength": 10, "maxLength": 15, "pattern": "^[0-9]{10,15}$" },
+        "email": { "type": "string", "minLength": 5, "maxLength": 120 },
+        "aadhaarRef": { "type": "string", "maxLength": 20 },
+        "photoUrl": { "type": "string", "minLength": 5, "maxLength": 350000 },
+        "amount": { "type": "number" },
+        "utrNumber": { "type": "string", "minLength": 6, "maxLength": 32, "pattern": "^[A-Z0-9]{6,32}$" },
+        "paymentDate": { "type": "string", "minLength": 8, "maxLength": 12, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "paymentScreenshotUrl": { "type": "string", "maxLength": 450000 },
+        "status": { "type": "string", "enum": ["payment_verification_pending", "payment_verified", "confirmed", "rejected"] },
+        "paymentStatus": { "type": "string", "enum": ["pending", "verified", "rejected"] },
+        "adminRemarks": { "type": "string", "maxLength": 500 },
+        "consentAccepted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "registrationId",
+        "statusLookupKey",
+        "role",
+        "fullName",
+        "fatherName",
+        "dob",
+        "age",
+        "gender",
+        "address",
+        "state",
+        "district",
+        "tehsil",
+        "villageCity",
+        "mobile",
+        "whatsapp",
+        "email",
+        "photoUrl",
+        "amount",
+        "utrNumber",
+        "paymentDate",
+        "status",
+        "paymentStatus",
+        "consentAccepted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PublicStatus": {
+      "title": "PublicStatus",
+      "description": "Minimal non-PII status tracker keyed by composite Registration ID and Mobile Number so applicants can check status safely via get without listing.",
+      "type": "object",
+      "properties": {
+        "registrationId": { "type": "string", "minLength": 6, "maxLength": 40, "pattern": "^[A-Z0-9_\\-]+$" },
+        "applicantDisplayName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "role": { "type": "string", "enum": ["groom", "bride"] },
+        "amount": { "type": "number" },
+        "utrMasked": { "type": "string", "minLength": 4, "maxLength": 20 },
+        "status": { "type": "string", "enum": ["payment_verification_pending", "payment_verified", "confirmed", "rejected"] },
+        "paymentStatus": { "type": "string", "enum": ["pending", "verified", "rejected"] },
+        "adminRemarks": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["registrationId", "applicantDisplayName", "role", "amount", "utrMasked", "status", "paymentStatus", "createdAt", "updatedAt"]
+    },
+    "UtrClaim": {
+      "title": "UtrClaim",
+      "description": "Atomic duplicate UTR/reference number lock document.",
+      "type": "object",
+      "properties": {
+        "claimed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["claimed", "createdAt"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Public inquiry message submitted via Contact Us page.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "mobile": { "type": "string", "minLength": 10, "maxLength": 15, "pattern": "^[0-9]{10,15}$" },
+        "email": { "type": "string", "maxLength": 120 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 150 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "mobile", "subject", "message", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator directory keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 5, "maxLength": 120 },
+        "name": { "type": "string", "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "Chat": {
+      "title": "Chat",
+      "description": "Real-time live chat conversation keyed by unguessable capability ID (CHAT-YYYY-XXXXXX_<randomHex>). Visitors can only access their own exact document ID; only admins can list all chats.",
+      "type": "object",
+      "properties": {
+        "chatId": { "type": "string", "minLength": 8, "maxLength": 40, "pattern": "^[A-Z0-9_\\-]+$" },
+        "visitorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "visitorMobile": { "type": "string", "minLength": 10, "maxLength": 15, "pattern": "^[0-9]{10,15}$" },
+        "subject": { "type": "string", "maxLength": 150 },
+        "status": { "type": "string", "enum": ["open", "resolved", "closed"] },
+        "lastMessageText": { "type": "string", "maxLength": 500 },
+        "lastSenderType": { "type": "string", "enum": ["visitor", "admin", "none"] },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "adminUnreadCount": { "type": "number" },
+        "visitorUnreadCount": { "type": "number" },
+        "visitorTyping": { "type": "boolean" },
+        "adminTyping": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "chatId",
+        "visitorName",
+        "visitorMobile",
+        "status",
+        "lastMessageText",
+        "lastSenderType",
+        "lastMessageAt",
+        "adminUnreadCount",
+        "visitorUnreadCount",
+        "visitorTyping",
+        "adminTyping",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Individual message inside a live chat conversation subcollection.",
+      "type": "object",
+      "properties": {
+        "chatId": { "type": "string", "minLength": 8, "maxLength": 40, "pattern": "^[A-Z0-9_\\-]+$" },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "senderType": { "type": "string", "enum": ["visitor", "admin"] },
+        "readByVisitor": { "type": "boolean" },
+        "readByAdmin": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["chatId", "text", "senderType", "readByVisitor", "readByAdmin", "createdAt"]
+    },
+    "ChatSettings": {
+      "title": "ChatSettings",
+      "description": "Admin-managed live chat availability, online/offline indicator, welcome message, and offline message.",
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "isOnline": { "type": "boolean" },
+        "welcomeMessageHi": { "type": "string", "minLength": 2, "maxLength": 600 },
+        "welcomeMessageEn": { "type": "string", "minLength": 2, "maxLength": 600 },
+        "offlineMessageHi": { "type": "string", "minLength": 2, "maxLength": 600 },
+        "offlineMessageEn": { "type": "string", "minLength": 2, "maxLength": 600 },
+        "soundEnabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "enabled",
+        "isOnline",
+        "welcomeMessageHi",
+        "welcomeMessageEn",
+        "offlineMessageHi",
+        "offlineMessageEn",
+        "soundEnabled",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/siteSettings/{docId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Global site, contact, statistics, and UPI/QR settings."
+    },
+    "/gallery/{imageId}": {
+      "schema": { "$ref": "#/entities/GalleryItem" },
+      "description": "Gallery photographs categorized across 5 temple/event categories."
+    },
+    "/registrations/{registrationId}": {
+      "schema": { "$ref": "#/entities/Registration" },
+      "description": "Complete Samuhik Kanya Vivah applications (PII isolated to admin)."
+    },
+    "/publicStatus/{statusLookupKey}": {
+      "schema": { "$ref": "#/entities/PublicStatus" },
+      "description": "Non-PII application status records addressable only by exact Registration ID + Mobile lookup key."
+    },
+    "/utrClaims/{utrNumber}": {
+      "schema": { "$ref": "#/entities/UtrClaim" },
+      "description": "Unique UTR reference lock preventing duplicate payment submissions."
+    },
+    "/contactMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Contact form inquiries readable only by administrators."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin role registry."
+    },
+    "/chats/{chatDocId}": {
+      "schema": { "$ref": "#/entities/Chat" },
+      "description": "Live chat conversations isolated by high-entropy capability document ID."
+    },
+    "/chats/{chatDocId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Real-time messages belonging to a chat conversation."
+    },
+    "/chatSettings/{docId}": {
+      "schema": { "$ref": "#/entities/ChatSettings" },
+      "description": "Live chat availability, online status, welcome & offline messages."
+    }
+  }
+}

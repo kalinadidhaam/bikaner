@@ -1,0 +1,494 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidUpperId(id) {
+      return id is string && id.size() >= 6 && id.size() <= 80 && id.matches('^[A-Z0-9_\\-]+$');
+    }
+
+    function isValidUtr(utr) {
+      return utr is string && utr.size() >= 6 && utr.size() <= 32 && utr.matches('^[A-Z0-9]{6,32}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedAdminEmail() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'kamalsumlanlgh28@gmail.com';
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        isVerifiedAdminEmail()
+        || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isStringInRange(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // Validation blueprint: SiteSettings
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll([
+          'siteNameHi', 'siteNameEn', 'subtitleHi', 'subtitleEn',
+          'contactPhone', 'whatsappNumber', 'email', 'addressHi', 'addressEn',
+          'aboutHi', 'aboutEn', 'annualGoalCount', 'totalMarriedCount',
+          'statsVerified', 'registrationFee', 'upiId', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'siteNameHi', 'siteNameEn', 'subtitleHi', 'subtitleEn',
+          'logoUrl', 'bannerImageUrl', 'contactPhone', 'whatsappNumber',
+          'email', 'addressHi', 'addressEn', 'aboutHi', 'aboutEn',
+          'annualGoalCount', 'totalMarriedCount', 'statsVerified',
+          'statsNoteHi', 'statsNoteEn', 'registrationFee', 'upiId',
+          'qrCodeUrl', 'updatedAt'
+        ])
+        && isStringInRange(data.siteNameHi, 2, 120)
+        && isStringInRange(data.siteNameEn, 2, 120)
+        && isStringInRange(data.subtitleHi, 2, 200)
+        && isStringInRange(data.subtitleEn, 2, 200)
+        && (!('logoUrl' in data) || isStringInRange(data.logoUrl, 0, 350000))
+        && (!('bannerImageUrl' in data) || isStringInRange(data.bannerImageUrl, 0, 350000))
+        && isStringInRange(data.contactPhone, 6, 25)
+        && isStringInRange(data.whatsappNumber, 6, 25)
+        && isStringInRange(data.email, 5, 120)
+        && isStringInRange(data.addressHi, 5, 400)
+        && isStringInRange(data.addressEn, 5, 400)
+        && isStringInRange(data.aboutHi, 10, 3000)
+        && isStringInRange(data.aboutEn, 10, 3000)
+        && data.annualGoalCount is number && data.annualGoalCount >= 0 && data.annualGoalCount <= 100000
+        && data.totalMarriedCount is number && data.totalMarriedCount >= 0 && data.totalMarriedCount <= 1000000
+        && data.statsVerified is bool
+        && (!('statsNoteHi' in data) || isStringInRange(data.statsNoteHi, 0, 300))
+        && (!('statsNoteEn' in data) || isStringInRange(data.statsNoteEn, 0, 300))
+        && data.registrationFee is number && data.registrationFee >= 0 && data.registrationFee <= 50000
+        && isStringInRange(data.upiId, 0, 120)
+        && (!('qrCodeUrl' in data) || isStringInRange(data.qrCodeUrl, 0, 350000))
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation blueprint: GalleryItem
+    function isValidGalleryItem(data) {
+      return data.keys().hasAll(['id', 'titleHi', 'titleEn', 'category', 'imageUrl', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'titleHi', 'titleEn', 'captionHi', 'captionEn', 'category', 'imageUrl', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isStringInRange(data.titleHi, 1, 120)
+        && isStringInRange(data.titleEn, 1, 120)
+        && (!('captionHi' in data) || isStringInRange(data.captionHi, 0, 400))
+        && (!('captionEn' in data) || isStringInRange(data.captionEn, 0, 400))
+        && data.category in ['vivah', 'dharmik', 'darshan', 'seva', 'social']
+        && isStringInRange(data.imageUrl, 5, 450000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation blueprint: Registration
+    function isValidRegistration(data) {
+      return data.keys().hasAll([
+          'registrationId', 'statusLookupKey', 'role', 'fullName', 'fatherName',
+          'dob', 'age', 'gender', 'address', 'state', 'district', 'tehsil',
+          'villageCity', 'mobile', 'whatsapp', 'email', 'photoUrl', 'amount',
+          'utrNumber', 'paymentDate', 'status', 'paymentStatus',
+          'consentAccepted', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'registrationId', 'statusLookupKey', 'role', 'fullName', 'fatherName',
+          'dob', 'age', 'gender', 'address', 'state', 'district', 'tehsil',
+          'villageCity', 'mobile', 'whatsapp', 'email', 'aadhaarRef', 'photoUrl',
+          'amount', 'utrNumber', 'paymentDate', 'paymentScreenshotUrl',
+          'status', 'paymentStatus', 'adminRemarks', 'consentAccepted',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidUpperId(data.registrationId)
+        && data.registrationId.size() <= 40
+        && isValidUpperId(data.statusLookupKey)
+        && data.role in ['groom', 'bride']
+        && isStringInRange(data.fullName, 2, 120)
+        && isStringInRange(data.fatherName, 2, 120)
+        && data.dob is string && data.dob.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.age is number
+        && ((data.role == 'groom' && data.age >= 21 && data.age <= 100 && data.gender == 'male')
+          || (data.role == 'bride' && data.age >= 18 && data.age <= 100 && data.gender == 'female'))
+        && isStringInRange(data.address, 5, 400)
+        && isStringInRange(data.state, 2, 80)
+        && isStringInRange(data.district, 2, 80)
+        && isStringInRange(data.tehsil, 2, 80)
+        && isStringInRange(data.villageCity, 2, 100)
+        && data.mobile is string && data.mobile.matches('^[0-9]{10,15}$')
+        && data.whatsapp is string && data.whatsapp.matches('^[0-9]{10,15}$')
+        && isStringInRange(data.email, 5, 120)
+        && (!('aadhaarRef' in data) || isStringInRange(data.aadhaarRef, 0, 20))
+        && isStringInRange(data.photoUrl, 5, 350000)
+        && data.amount is number && data.amount >= 0 && data.amount <= 50000
+        && isValidUtr(data.utrNumber)
+        && data.paymentDate is string && data.paymentDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && (!('paymentScreenshotUrl' in data) || isStringInRange(data.paymentScreenshotUrl, 0, 450000))
+        && data.status in ['payment_verification_pending', 'payment_verified', 'confirmed', 'rejected']
+        && data.paymentStatus in ['pending', 'verified', 'rejected']
+        && (!('adminRemarks' in data) || isStringInRange(data.adminRemarks, 0, 500))
+        && data.consentAccepted == true
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation blueprint: PublicStatus
+    function isValidPublicStatus(data) {
+      return data.keys().hasAll([
+          'registrationId', 'applicantDisplayName', 'role', 'amount',
+          'utrMasked', 'status', 'paymentStatus', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'registrationId', 'applicantDisplayName', 'role', 'amount',
+          'utrMasked', 'status', 'paymentStatus', 'adminRemarks',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidUpperId(data.registrationId)
+        && data.registrationId.size() <= 40
+        && isStringInRange(data.applicantDisplayName, 1, 40)
+        && data.role in ['groom', 'bride']
+        && data.amount is number && data.amount >= 0 && data.amount <= 50000
+        && isStringInRange(data.utrMasked, 4, 20)
+        && data.status in ['payment_verification_pending', 'payment_verified', 'confirmed', 'rejected']
+        && data.paymentStatus in ['pending', 'verified', 'rejected']
+        && (!('adminRemarks' in data) || isStringInRange(data.adminRemarks, 0, 500))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation blueprint: UtrClaim
+    function isValidUtrClaim(data) {
+      return data.keys().hasAll(['claimed', 'createdAt'])
+        && data.keys().hasOnly(['claimed', 'createdAt'])
+        && data.claimed == true
+        && data.createdAt is timestamp;
+    }
+
+    // Validation blueprint: ContactMessage
+    function isValidContactMessage(data) {
+      return data.keys().hasAll(['name', 'mobile', 'subject', 'message', 'createdAt'])
+        && data.keys().hasOnly(['name', 'mobile', 'email', 'subject', 'message', 'createdAt'])
+        && isStringInRange(data.name, 2, 100)
+        && data.mobile is string && data.mobile.matches('^[0-9]{10,15}$')
+        && (!('email' in data) || isStringInRange(data.email, 0, 120))
+        && isStringInRange(data.subject, 2, 150)
+        && isStringInRange(data.message, 5, 1500)
+        && data.createdAt is timestamp;
+    }
+
+    // Validation blueprint: AdminUser
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'createdAt'])
+        && data.keys().hasOnly(['email', 'name', 'createdAt'])
+        && isStringInRange(data.email, 5, 120)
+        && (!('name' in data) || isStringInRange(data.name, 0, 100))
+        && data.createdAt is timestamp;
+    }
+
+    // Chat capability document ID: CHAT-YYYY-XXXXXX_<28-char-hex-token>
+    function isValidChatDocId(id) {
+      return id is string && id.size() >= 30 && id.size() <= 80 && id.matches('^CHAT\\-[0-9]{4}\\-[A-Z0-9]{6}_[a-f0-9]{24,40}$');
+    }
+
+    // Validation blueprint: Chat
+    function isValidChat(data) {
+      return data.keys().hasAll([
+          'chatId', 'visitorName', 'visitorMobile', 'status',
+          'lastMessageText', 'lastSenderType', 'lastMessageAt',
+          'adminUnreadCount', 'visitorUnreadCount',
+          'visitorTyping', 'adminTyping', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'chatId', 'visitorName', 'visitorMobile', 'subject', 'status',
+          'lastMessageText', 'lastSenderType', 'lastMessageAt',
+          'adminUnreadCount', 'visitorUnreadCount',
+          'visitorTyping', 'adminTyping', 'createdAt', 'updatedAt'
+        ])
+        && isValidUpperId(data.chatId)
+        && data.chatId.size() <= 40
+        && isStringInRange(data.visitorName, 2, 100)
+        && data.visitorMobile is string && data.visitorMobile.matches('^[0-9]{10,15}$')
+        && (!('subject' in data) || isStringInRange(data.subject, 0, 150))
+        && data.status in ['open', 'resolved', 'closed']
+        && isStringInRange(data.lastMessageText, 0, 500)
+        && data.lastSenderType in ['visitor', 'admin', 'none']
+        && data.lastMessageAt is timestamp
+        && data.adminUnreadCount is number && data.adminUnreadCount >= 0 && data.adminUnreadCount <= 10000
+        && data.visitorUnreadCount is number && data.visitorUnreadCount >= 0 && data.visitorUnreadCount <= 10000
+        && data.visitorTyping is bool
+        && data.adminTyping is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation blueprint: ChatMessage
+    function isValidChatMessage(data) {
+      return data.keys().hasAll(['chatId', 'text', 'senderType', 'readByVisitor', 'readByAdmin', 'createdAt'])
+        && data.keys().hasOnly(['chatId', 'text', 'senderType', 'readByVisitor', 'readByAdmin', 'createdAt'])
+        && isValidUpperId(data.chatId)
+        && data.chatId.size() <= 40
+        && isStringInRange(data.text, 1, 1500)
+        && data.senderType in ['visitor', 'admin']
+        && data.readByVisitor is bool
+        && data.readByAdmin is bool
+        && data.createdAt is timestamp;
+    }
+
+    // Validation blueprint: ChatSettings
+    function isValidChatSettings(data) {
+      return data.keys().hasAll([
+          'enabled', 'isOnline', 'welcomeMessageHi', 'welcomeMessageEn',
+          'offlineMessageHi', 'offlineMessageEn', 'soundEnabled', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'enabled', 'isOnline', 'welcomeMessageHi', 'welcomeMessageEn',
+          'offlineMessageHi', 'offlineMessageEn', 'soundEnabled', 'updatedAt'
+        ])
+        && data.enabled is bool
+        && data.isOnline is bool
+        && isStringInRange(data.welcomeMessageHi, 2, 600)
+        && isStringInRange(data.welcomeMessageEn, 2, 600)
+        && isStringInRange(data.offlineMessageHi, 2, 600)
+        && isStringInRange(data.offlineMessageEn, 2, 600)
+        && data.soundEnabled is bool
+        && data.updatedAt is timestamp;
+    }
+
+    // 1. Public site settings (admin writable only)
+    match /siteSettings/{docId} {
+      allow get: if isValidId(docId) && docId == 'main';
+      allow list: if isAdmin();
+      allow create: if isValidId(docId) && docId == 'main'
+        && isValidSiteSettings(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(docId) && docId == 'main'
+        && isValidSiteSettings(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow delete: if false;
+    }
+
+    // 2. Gallery items (publicly readable, admin writable)
+    match /gallery/{imageId} {
+      allow get: if isValidId(imageId);
+      allow list: if true;
+      allow create: if isValidId(imageId)
+        && isValidGalleryItem(incoming())
+        && incoming().id == imageId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(imageId)
+        && isValidGalleryItem(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['titleHi', 'titleEn', 'captionHi', 'captionEn', 'category', 'imageUrl', 'updatedAt'])
+        && isAdmin();
+      allow delete: if isValidId(imageId) && isAdmin();
+    }
+
+    // 3. Full registration applications (PII strictly isolated to admins)
+    match /registrations/{registrationId} {
+      allow get: if isValidUpperId(registrationId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidUpperId(registrationId)
+        && isValidRegistration(incoming())
+        && incoming().registrationId == registrationId
+        && incoming().statusLookupKey == (registrationId + '_' + incoming().mobile)
+        && incoming().status == 'payment_verification_pending'
+        && incoming().paymentStatus == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          (exists(/databases/$(database)/documents/siteSettings/main)
+            && incoming().amount == get(/databases/$(database)/documents/siteSettings/main).data.registrationFee)
+          || (!exists(/databases/$(database)/documents/siteSettings/main) && incoming().amount == 501)
+        )
+        && existsAfter(/databases/$(database)/documents/utrClaims/$(incoming().utrNumber))
+        && existsAfter(/databases/$(database)/documents/publicStatus/$(incoming().statusLookupKey))
+        && !exists(/databases/$(database)/documents/utrClaims/$(incoming().utrNumber));
+      allow update: if isValidUpperId(registrationId)
+        && isValidRegistration(incoming())
+        && incoming().registrationId == existing().registrationId
+        && incoming().statusLookupKey == existing().statusLookupKey
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'paymentStatus', 'adminRemarks', 'updatedAt'])
+        && isAdmin();
+      allow delete: if isValidUpperId(registrationId) && isAdmin();
+    }
+
+    // 4. Non-PII public status lookup (get by exact composite key only, no public listing)
+    match /publicStatus/{statusLookupKey} {
+      allow get: if isValidUpperId(statusLookupKey);
+      allow list: if isAdmin();
+      allow create: if isValidUpperId(statusLookupKey)
+        && isValidPublicStatus(incoming())
+        && incoming().status == 'payment_verification_pending'
+        && incoming().paymentStatus == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && getAfter(/databases/$(database)/documents/registrations/$(incoming().registrationId)).data.statusLookupKey == statusLookupKey
+        && getAfter(/databases/$(database)/documents/registrations/$(incoming().registrationId)).data.amount == incoming().amount
+        && getAfter(/databases/$(database)/documents/registrations/$(incoming().registrationId)).data.role == incoming().role;
+      allow update: if isValidUpperId(statusLookupKey)
+        && isValidPublicStatus(incoming())
+        && incoming().registrationId == existing().registrationId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'paymentStatus', 'adminRemarks', 'updatedAt'])
+        && isAdmin();
+      allow delete: if isValidUpperId(statusLookupKey) && isAdmin();
+    }
+
+    // 5. Unique UTR claim locks (atomic duplicate payment prevention)
+    match /utrClaims/{utrNumber} {
+      allow get: if isValidUtr(utrNumber);
+      allow list: if isAdmin();
+      allow create: if isValidUtr(utrNumber)
+        && isValidUtrClaim(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidUtr(utrNumber) && isAdmin();
+    }
+
+    // 6. Contact form messages (public submit, admin read/delete)
+    match /contactMessages/{messageId} {
+      allow get: if isValidId(messageId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(messageId)
+        && isValidContactMessage(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(messageId) && isAdmin();
+    }
+
+    // 7. Admin directory
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isValidId(uid)
+        && isValidAdminUser(incoming())
+        && incoming().createdAt == request.time
+        && isAdmin();
+      allow delete: if isValidId(uid) && isAdmin();
+    }
+
+    // 8. Live Chat settings (public read of availability/welcome text, admin write only)
+    match /chatSettings/{docId} {
+      allow get: if isValidId(docId) && docId == 'main';
+      allow list: if isAdmin();
+      allow create, update: if isValidId(docId) && docId == 'main'
+        && isValidChatSettings(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow delete: if false;
+    }
+
+    // 9. Live Chat conversations (capability-ID isolated for visitors, full access for admins)
+    match /chats/{chatDocId} {
+      allow get: if isValidChatDocId(chatDocId) || (isValidId(chatDocId) && isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidChatDocId(chatDocId)
+        && isValidChat(incoming())
+        && incoming().status == 'open'
+        && incoming().lastSenderType == 'none'
+        && incoming().adminUnreadCount == 0
+        && incoming().visitorUnreadCount == 0
+        && incoming().visitorTyping == false
+        && incoming().adminTyping == false
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && incoming().lastMessageAt == request.time;
+      allow update: if isValidChatDocId(chatDocId)
+        && isValidChat(incoming())
+        && incoming().chatId == existing().chatId
+        && incoming().visitorName == existing().visitorName
+        && incoming().visitorMobile == existing().visitorMobile
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            incoming().status == existing().status
+            && incoming().adminTyping == existing().adminTyping
+            && incoming().visitorUnreadCount == existing().visitorUnreadCount
+            && incoming().lastSenderType == 'visitor'
+            && incoming().lastMessageAt == request.time
+            && incoming().adminUnreadCount == existing().adminUnreadCount + 1
+            && incoming().visitorTyping == false
+            && incoming().diff(existing()).affectedKeys().hasOnly(['lastMessageText', 'lastSenderType', 'lastMessageAt', 'adminUnreadCount', 'visitorTyping', 'updatedAt'])
+          )
+          || (
+            incoming().status == existing().status
+            && incoming().visitorUnreadCount == 0
+            && incoming().diff(existing()).affectedKeys().hasOnly(['visitorUnreadCount', 'updatedAt'])
+          )
+          || (
+            incoming().status == existing().status
+            && incoming().diff(existing()).affectedKeys().hasOnly(['visitorTyping', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidChatDocId(chatDocId) && isAdmin();
+
+      // Messages subcollection scoped strictly to parent chatDocId
+      match /messages/{messageId} {
+        allow get: if isValidChatDocId(chatDocId) && isValidId(messageId);
+        allow list: if isValidChatDocId(chatDocId) || isAdmin();
+        allow create: if isValidChatDocId(chatDocId)
+          && isValidId(messageId)
+          && isValidChatMessage(incoming())
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/chats/$(chatDocId))
+          && incoming().chatId == get(/databases/$(database)/documents/chats/$(chatDocId)).data.chatId
+          && (
+            (isAdmin()
+              && incoming().senderType == 'admin'
+              && incoming().readByAdmin == true
+              && incoming().readByVisitor == false)
+            || (incoming().senderType == 'visitor'
+              && incoming().readByVisitor == true
+              && incoming().readByAdmin == false)
+          );
+        allow update: if isValidChatDocId(chatDocId)
+          && isValidId(messageId)
+          && isValidChatMessage(incoming())
+          && incoming().chatId == existing().chatId
+          && incoming().text == existing().text
+          && incoming().senderType == existing().senderType
+          && incoming().createdAt == existing().createdAt
+          && (
+            (isAdmin()
+              && incoming().readByAdmin == true
+              && incoming().diff(existing()).affectedKeys().hasOnly(['readByAdmin']))
+            || (existing().senderType == 'admin'
+              && incoming().readByVisitor == true
+              && incoming().diff(existing()).affectedKeys().hasOnly(['readByVisitor']))
+          );
+        allow delete: if isValidChatDocId(chatDocId) && isValidId(messageId) && isAdmin();
+      }
+    }
+  }
+}
